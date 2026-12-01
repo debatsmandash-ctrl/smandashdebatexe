@@ -28,6 +28,14 @@
 - [ ] Tampilkan empat foto lobby yang dapat dibuka penuh, dengan keterangan prestasi dari pengguna
 - [ ] Verifikasi alur lobby, foto, dan perpindahan tampilan di desktop serta Android
 
+## Penyelesaian akhir SMANDASH
+- [ ] Bereskan kompilasi 3D, terapkan fokus tautan dan profil grafis yang dipilih
+- [ ] Terapkan seluruh pengaturan Bacaan dan keterangan interaktif
+- [ ] Tampilkan landing neon dengan slogan dan galeri foto prestasi yang dapat dibuka penuh
+- [ ] Terapkan palet gradien dari tautan referensi pengguna
+- [ ] Sembunyikan competitor dari peta bintang dan statistik lobby
+- [ ] Verifikasi preview, foto, mode Bacaan/2D/3D, serta tampilan desktop dan Android
+
 ## v1.2.2 (lanjutan)
 - [x] Tiga tampilan: 3D, 2D, dan bacaan berselancar; navigasi Android
 - [x] Peredupan 3D, tautan penuh dan aktor hybrid, pastel untuk mosi lengkap, neon untuk mosi lama
