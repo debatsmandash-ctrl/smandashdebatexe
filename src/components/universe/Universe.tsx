@@ -328,6 +328,80 @@ function StarNodeMesh({ node, isSelected, isHovered, isLit, isDim, dimK, haloTex
   );
 }
 
+/** Ponsel memakai satu draw-call untuk seluruh bintang; label dibatasi ke gugus dan pilihan aktif. */
+function MobileStarBatch({ nodes }: { nodes: StarNode[] }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const selectedId = useUniverse((s) => s.selectedId);
+  const hoveredId = useUniverse((s) => s.hoveredId);
+  const hover = useUniverse((s) => s.hover);
+  const select = useUniverse((s) => s.select);
+  const geometry = useMemo(() => new THREE.SphereGeometry(1, 8, 6), []);
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
+  const labels = useMemo(
+    () => nodes.filter((node) => node.kind === "root" || node.kind === "cluster" || node.id === selectedId || node.id === hoveredId),
+    [nodes, selectedId, hoveredId],
+  );
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const transform = new THREE.Object3D();
+    nodes.forEach((node, index) => {
+      transform.position.set(...node.pos);
+      const active = node.id === selectedId || node.id === hoveredId;
+      transform.scale.setScalar((0.08 + node.size) * (active ? 1.55 : 1));
+      transform.updateMatrix();
+      mesh.setMatrixAt(index, transform.matrix);
+      mesh.setColorAt(index, new THREE.Color(node.color).multiplyScalar(active ? 1.45 : 1));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [nodes, selectedId, hoveredId]);
+
+  useEffect(() => () => {
+    geometry.dispose();
+    material.dispose();
+  }, [geometry, material]);
+
+  return (
+    <>
+      <instancedMesh
+        ref={meshRef}
+        args={[geometry, material, nodes.length]}
+        frustumCulled={false}
+        onPointerOver={(event) => {
+          event.stopPropagation();
+          const index = event.instanceId;
+          const node = index === undefined ? undefined : nodes[index];
+          if (node) { hover(node.id); document.body.style.cursor = "pointer"; }
+        }}
+        onPointerOut={() => { hover(null); document.body.style.cursor = ""; }}
+        onClick={(event) => {
+          event.stopPropagation();
+          const index = event.instanceId;
+          const node = index === undefined ? undefined : nodes[index];
+          if (node) select(node.id);
+        }}
+      />
+      {labels.map((node) => (
+        <Html key={node.id} center distanceFactor={node.kind === "root" ? 70 : node.kind === "cluster" ? 50 : 18} style={{ pointerEvents: "none" }}>
+          <div style={{
+            fontFamily: node.kind === "root" || node.kind === "cluster" ? "Bebas Neue, sans-serif" : "DM Sans, sans-serif",
+            fontSize: node.kind === "root" ? 22 : node.kind === "cluster" ? 15 : 12,
+            color: node.color,
+            textShadow: `0 0 8px ${node.color}, 0 0 18px ${node.color}88`,
+            whiteSpace: "nowrap",
+            padding: "2px 8px",
+            background: "rgba(5,8,15,0.72)",
+            border: `1px solid ${node.color}44`,
+            borderRadius: 4,
+          }}>{node.label}</div>
+        </Html>
+      ))}
+    </>
+  );
+}
+
 // ─── Camera flyer ───
 function CameraController({ targetId, graph, profile, autoRotate, autoRotateSpeed, damping }: { targetId: string | null; graph: ReturnType<typeof buildGraph>; profile: DeviceProfile; autoRotate: boolean; autoRotateSpeed: number; damping: number }) {
   const controls = useRef<any>(null);
@@ -547,7 +621,9 @@ function Scene({ profile, fpsCap }: { profile: DeviceProfile; fpsCap: number }) 
       )}
 
       <group>
-        {graph.nodes.map((n) => (
+        {profile.tier === "mobile" ? (
+          <MobileStarBatch nodes={graph.nodes} />
+        ) : graph.nodes.map((n) => (
           <StarNodeMesh
             key={n.id}
             node={n}
@@ -555,7 +631,7 @@ function Scene({ profile, fpsCap }: { profile: DeviceProfile; fpsCap: number }) 
             isHovered={hoveredId === n.id}
             isLit={litSet.has(n.id)}
             isDim={anyActive && !litSet.has(n.id)}
-            dimK={settings.dimStrength}
+            dimK={dimK}
             haloTex={haloTex}
             profile={profile}
             starSize={settings.starSize}
@@ -566,6 +642,7 @@ function Scene({ profile, fpsCap }: { profile: DeviceProfile; fpsCap: number }) 
 
       <CameraController
         targetId={selectedId}
+        graph={graph}
         profile={profile}
         autoRotate={settings.autoRotate && !settings.reducedMotion}
         autoRotateSpeed={settings.autoRotateSpeed}
@@ -577,7 +654,7 @@ function Scene({ profile, fpsCap }: { profile: DeviceProfile; fpsCap: number }) 
         <meshBasicMaterial />
       </mesh>
 
-      {bloomEnabled && (
+      {bloomEnabled ? (
         <EffectComposer multisampling={quality === "cinematic" ? 8 : maxTier ? 4 : 0}>
           <Bloom intensity={profile.bloomIntensity * settings.bloomIntensity * qScale * tone.bloom} luminanceThreshold={0.28} luminanceSmoothing={0.85} mipmapBlur radius={profile.bloomRadius} />
           {profile.chromaticAberration && maxTier ? (
@@ -590,7 +667,7 @@ function Scene({ profile, fpsCap }: { profile: DeviceProfile; fpsCap: number }) 
             </>
           )}
         </EffectComposer>
-      )}
+      ) : null}
       <FrameLimiter fpsCap={fpsCap} />
     </>
   );
@@ -655,7 +732,8 @@ export const TONE_PRESETS = {
 } as const;
 
 export function Universe() {
-  const profile = useDeviceProfile();
+  const quality = useSettings((s) => s.quality);
+  const profile = useDeviceProfile(quality);
   const requestedFpsCap = useSettings((s) => s.fpsCap);
   const fpsCap = profile.tier === "mobile" ? Math.min(requestedFpsCap || 30, 30) : requestedFpsCap;
   const showFps = useSettings((s) => s.showFps);

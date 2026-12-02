@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { buildGraph } from "@/lib/graph/build";
+import { buildGraph, setSpreadMult } from "@/lib/graph/build";
 import { useSettings, useUniverse } from "@/lib/store";
 import { MOTIONS } from "@/data";
 const motionTypes = new Map(MOTIONS.map((m) => [m.id, m.type]));
@@ -25,7 +25,11 @@ const RANK = (k: string) =>
 
 export function Graph2D() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const graph = useMemo(() => buildGraph(), []);
+  const formationSpread = useSettings((s) => s.formationSpread);
+  const graph = useMemo(() => {
+    setSpreadMult(formationSpread);
+    return buildGraph();
+  }, [formationSpread]);
   const select = useUniverse((s) => s.select);
   const hover = useUniverse((s) => s.hover);
   const selectedId = useUniverse((s) => s.selectedId);
@@ -283,8 +287,9 @@ export function Graph2D() {
       ctx.translate(W / 2 + ox, H / 2 + oy);
       ctx.scale(zoom, zoom);
 
-      const active = hoverIdx >= 0 && c.g2dHover ? hoverIdx
-        : selRef.current ? (index.get(selRef.current) ?? -1) : -1;
+      const active = selRef.current
+        ? (index.get(selRef.current) ?? -1)
+        : hoverIdx >= 0 && c.g2dHover ? hoverIdx : -1;
       const lit = new Set<number>();
       if (active >= 0) {
         lit.add(active);
@@ -317,9 +322,10 @@ export function Graph2D() {
       if (lv !== "stars") for (const l of links) {
         if (lv === "normal" && active < 0) continue;
         if (lv === "tree" && active < 0) continue;
+        if (lv === "focus" && (active < 0 || (l.a !== active && l.b !== active))) continue;
          const on = active < 0 ? true : lit.has(l.a) && lit.has(l.b) && !(lv === "tree" && (actorHidden(l.a) || actorHidden(l.b)));
         if ((lv === "normal" || lv === "tree") && !on) continue;
-        ctx.globalAlpha = active < 0 ? 0.22 : on ? 0.9 : 0.06;
+        ctx.globalAlpha = active < 0 ? 0.22 : on ? 0.9 : lv === "focus" ? 0.02 : 0.06;
         ctx.strokeStyle = on && active >= 0 ? nodes[active].color : "#63788f";
         ctx.lineWidth = (on && active >= 0 ? 1.6 : 1) / zoom;
         ctx.beginPath();
@@ -331,7 +337,7 @@ export function Graph2D() {
       for (let i = 0; i < n; i++) {
         const p = nodes[i];
          const on = active < 0 || (lit.has(i) && !(lv === "tree" && actorHidden(i)));
-         ctx.globalAlpha = on ? 1 : c.dimStrength;
+         ctx.globalAlpha = on ? 1 : lv === "focus" ? 0.04 : c.dimStrength;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
@@ -363,7 +369,7 @@ export function Graph2D() {
           if (p.r < 5.5 && zoom < 0.9) continue;
           drawn++;
           const on = active < 0 || lit.has(i);
-          ctx.globalAlpha = on ? 0.9 : 0.12;
+          ctx.globalAlpha = on ? 0.9 : lv === "focus" ? 0.04 : 0.12;
           ctx.fillStyle = "#dbe7f5";
           ctx.fillText(p.label.slice(0, 26), p.x, p.y - p.r - 5 / zoom);
         }

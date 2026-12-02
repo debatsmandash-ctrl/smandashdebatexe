@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Graph } from "@/lib/graph/build";
@@ -15,15 +15,19 @@ export function FlowEdges({
   litSet,
   anyActive,
   showAll,
+  focusId,
 }: {
   graph: Graph;
   litSet: Set<string>;
   anyActive: boolean;
   showAll: boolean;
+  focusId?: string | null;
 }) {
   const edges = useMemo(
-    () => graph.edges.filter((e) => (showAll ? true : e.kind !== "link")),
-    [graph, showAll]
+    () => graph.edges.filter((e) => focusId
+      ? e.a === focusId || e.b === focusId
+      : showAll || e.kind !== "link"),
+    [graph, showAll, focusId]
   );
 
   const geometry = useMemo(() => {
@@ -56,7 +60,7 @@ export function FlowEdges({
   }, [edges, graph]);
 
   // Update atribut `lit` tanpa membangun ulang geometri.
-  useMemo(() => {
+  useEffect(() => {
     const attr = geometry.getAttribute("lit") as THREE.BufferAttribute;
     const arr = attr.array as Float32Array;
     edges.forEach((e, i) => {
