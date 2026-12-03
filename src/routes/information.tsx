@@ -1,16 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { buildGraph, CLUSTER_META } from "@/lib/graph/build";
-import { MOTIONS, VOCAB, MATTER, EVENTS, COMPETITORS, ACTIVE_MEMBERS, JENIS_MOSI } from "@/data";
+import { MOTIONS, VOCAB, MATTER, EVENTS, ACTIVE_MEMBERS, JENIS_MOSI } from "@/data";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from "recharts";
 
 export const Route = createFileRoute("/information")({
   head: () => ({
     meta: [
-      { title: "Information · Debate Coach Toolkit Dashboard" },
-      { name: "description", content: "Dashboard NASA-style lengkap: statistik dataset, distribusi mosi, heatmap tautan antar-domain, dan fakta menarik tentang universe debat." },
-      { property: "og:title", content: "Debate Coach Toolkit · Information Dashboard" },
-      { property: "og:description", content: "Bento HUD, telemetry, distribution charts & mission decks untuk seluruh knowledge graph." },
+      { title: "Informasi SMANDASH Debate Club · Data Semesta Debat" },
+      { name: "description", content: "Statistik atlas debat SMANDASH, distribusi mosi, dan peta gugus materi yang dapat dijelajahi." },
+      { property: "og:title", content: "Informasi SMANDASH Debate Club" },
+      { property: "og:description", content: "Telemetri kurikulum, distribusi mosi, dan gugus pengetahuan debat SMANDASH." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,7 +37,9 @@ function InformationPage() {
     nodes: graph.nodes.length, edges: graph.edges.length,
     domains: Object.keys(MATTER).length, motions: MOTIONS.length,
     vocab: VOCAB.length, events: EVENTS.length,
-    schools: COMPETITORS.length + ACTIVE_MEMBERS.length,
+    members: ACTIVE_MEMBERS.filter((school) => school.rosterKind === "members").reduce(
+      (total, school) => total + school.teams.reduce((groupTotal, team) => groupTotal + team.speakers.length, 0), 0,
+    ),
     jenis: JENIS_MOSI.length,
   }), [graph]);
 
@@ -64,7 +66,7 @@ function InformationPage() {
     `Universe berisi ${stats.nodes.toLocaleString()} bintang dan ${stats.edges.toLocaleString()} tautan aktif.`,
     `${stats.motions} mosi tersebar di ${stats.jenis} jenis mosi & ${Object.keys(MATTER).length} domain matter.`,
     `Kamus berisi ${stats.vocab.toLocaleString()} istilah — huruf terbanyak: ${topLetter()}.`,
-    `${stats.events} event historis dengan ${stats.schools} sekolah kompetitor & active member.`,
+    `${stats.events} event historis dan ${stats.members} anggota SMANDASH tercatat.`,
     `Rasio Offensive vs Defensive: ${stanceData[0].A} : ${stanceData[1].A}.`,
   ];
   function topLetter(): string {
@@ -129,7 +131,7 @@ function InformationPage() {
               <Metric label="MOTIONS" value={stats.motions} color="#ff8b3d" />
               <Metric label="VOCAB" value={stats.vocab} color="#7dd3fc" />
               <Metric label="EVENTS" value={stats.events} color="#fde047" />
-              <Metric label="SCHOOLS" value={stats.schools} color="#fb7185" />
+              <Metric label="ANGGOTA SMANDASH" value={stats.members} color="#fb7185" />
               <Metric label="JENIS MOSI" value={stats.jenis} color="#c084fc" />
             </div>
           </Panel>
@@ -197,7 +199,7 @@ function InformationPage() {
                   <Link
                     key={c.key}
                     to="/"
-                    search={{ focus: c.key } as any}
+                    search={{ focus: c.key }}
                     style={{
                       textAlign: "left", padding: "12px 14px",
                       background: "linear-gradient(135deg, rgba(255,255,255,0.02), transparent)",

@@ -35,7 +35,6 @@ const CLUSTERS: ClusterMeta[] = [
   { key: "matter",        label: "MATTER",       color: "#00ffc8", dist: 92 },
   { key: "motion",        label: "MOTION BANK",  color: "#ff8b3d", dist: 76 },
   { key: "kamus",         label: "KAMUS",        color: "#38bdf8", dist: 64 },
-  { key: "competitor",    label: "COMPETITOR",   color: "#fb7185", dist: 88 },
   { key: "active_member", label: "SMANDASH",     color: "#00ffc8", dist: 58 },
   { key: "event",         label: "EVENT",        color: "#fde047", dist: 96 },
   { key: "roles",         label: "ROLES",        color: "#ff6b6b", dist: 70 },
@@ -376,7 +375,6 @@ export function buildGraph(spreadMult?: number): Graph {
     motion: MOTIONS.length,
     kamus: VOCAB.length,
     jenis: JENIS_MOSI.length,
-    competitor: COMPETITORS.reduce((s, sc) => s + 1 + sc.teams.length * 4, 0),
     active_member: ACTIVE_MEMBERS.reduce((s, sc) => s + 1 + sc.teams.length * 4, 0),
     event: EVENTS.length * 8,
     roles: ROLES.length + ROLES_AP.length + ROLES_BP.length,
@@ -789,7 +787,8 @@ export function buildGraph(spreadMult?: number): Graph {
     });
   }
 
-  // ─── COMPETITOR & ACTIVE MEMBER (sekolah → tim → speaker) ───
+  // Competitor data remains in source files but is temporarily omitted from the public graph.
+  // ─── ACTIVE MEMBER (anggota → angkatan → speaker) ───
   const speakerIdMap: Record<string, string> = {};
   const teamIdMap: Record<string, string> = {};
   const roleSideMap: Record<string, [string, string]> = {
@@ -857,8 +856,6 @@ export function buildGraph(spreadMult?: number): Graph {
       });
     });
   }
-  // Competitor: cluster→sekolah lebih DEKAT (12) sesuai request user.
-  buildSchoolTree("competitor", COMPETITORS, clusterCenter.competitor, 12);
   buildSchoolTree("active_member", ACTIVE_MEMBERS, clusterCenter.active_member, 22);
 
   // Club structure and achievements are independent of historical competition teams.
@@ -890,17 +887,6 @@ export function buildGraph(spreadMult?: number): Graph {
     edges.push({ a: "smandash:structure", b: "smandash:selection-archive", strength: "weak" });
   }
 
-  // ─── WANGY (MAN IC Siak) — bintang merah headline, paling terang ───
-  {
-    const wangyNode = nodes.find(n => n.id === "competitor:speaker:manic-t1-p3");
-    if (wangyNode) {
-      wangyNode.color = "#ff2030";
-      wangyNode.size = 0.16;
-      wangyNode.importance = 1.0;
-      wangyNode.pulse = true;
-      wangyNode.label = `★ Wangy · P3 · MAN IC Siak`;
-    }
-  }
 
   // ─── EVENT ───
   {

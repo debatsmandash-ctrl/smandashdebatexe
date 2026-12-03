@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useState, useEffect } from "react";
+import { z } from "zod";
 import { ReadingView } from "@/components/shell/ReadingView";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/shell/Loader";
@@ -16,17 +17,20 @@ import { OfflineStatus } from "@/components/shell/OfflineStatus";
 import { MissionControl } from "@/components/lobby/MissionControl";
 import { Intro } from "@/components/lobby/Intro";
 import { useSettings } from "@/lib/store";
+import { useUniverse } from "@/lib/store";
+import { CLUSTER_META } from "@/lib/graph/build";
 
 const Universe = lazy(() => import("@/components/universe/Universe").then((module) => ({ default: module.Universe })));
 const Graph2D = lazy(() => import("@/components/universe/Graph2D").then((module) => ({ default: module.Graph2D })));
 
 export const Route = createFileRoute("/")({
+  validateSearch: z.object({ focus: z.string().optional() }),
   head: () => ({
     meta: [
-      { title: "Debate Coach Toolkit · Mission Control × Star Universe" },
-      { name: "description", content: "NASA-style mission control lobby + 3D star universe untuk seluruh kurikulum debat: matter, motion bank, roles, kamus — semua bintang saling terhubung." },
-      { property: "og:title", content: "Debate Coach Toolkit · Mission Control" },
-      { property: "og:description", content: "3D knowledge graph SMANDASH Debate Club — dengan Mission Control lobby ala NASA." },
+      { title: "SMANDASH Debate Club — Suarakan Asa, Raih Juara" },
+      { name: "description", content: "Landing futuristik SMANDASH Debate Club, galeri prestasi, dan semesta belajar debat interaktif dalam mode 3D, 2D, serta Bacaan." },
+      { property: "og:title", content: "SMANDASH Debate Club — Suarakan Asa, Raih Juara" },
+      { property: "og:description", content: "Jelajahi galeri prestasi klub dan atlas debat SMANDASH dalam tampilan semesta interaktif." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -44,6 +48,13 @@ function Index() {
   const [introOpen, setIntroOpen] = useState(!introSeen);
   const graphMode = useSettings((s) => s.graphMode);
   const graphModeChosen = useSettings((s) => s.graphModeChosen);
+  const search = Route.useSearch();
+  const select = useUniverse((s) => s.select);
+
+  useEffect(() => {
+    if (!search.focus || !CLUSTER_META.some((cluster) => cluster.key === search.focus)) return;
+    select(`cluster:${search.focus}`);
+  }, [search.focus, select]);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse), (max-width: 900px)");
