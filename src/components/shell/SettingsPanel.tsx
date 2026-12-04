@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useUniverse, useSettings, type QualityPreset, type FpsCap, type LinkMode } from "@/lib/store";
 import { TRACKS, DEFAULT_ENABLED_TRACKS } from "@/lib/playlist";
@@ -80,6 +80,8 @@ export function SettingsPanel() {
   const reset = useSettings((st) => st.reset);
   const [tab, setTab] = useState<"display" | "links" | "performance" | "audio" | "font" | "explore" | "access">("display");
   const [dimension, setDimension] = useState<"3d" | "2d" | "read">("3d");
+  const graphMode = useSettings((st) => st.graphMode);
+  useEffect(() => { if (open) setDimension(graphMode); }, [open, graphMode]);
   const graph = useMemo(() => buildGraph(), []);
   const select = useUniverse((st) => st.select);
   const rovers = useMemo(() => {
@@ -155,9 +157,9 @@ export function SettingsPanel() {
           <Section title="Mode Graf">
             <Row label="Tampilan" hint="3D Universe (semesta bintang) atau 2D Obsidian (graf bisa ditarik & dipaku)">
               <div style={{ display: "flex", gap: 4 }}>
-                <Pill active={s.graphMode === "3d"} onClick={() => update({ graphMode: "3d" })}>3D</Pill>
-                <Pill active={s.graphMode === "2d"} onClick={() => update({ graphMode: "2d" })}>2D</Pill>
-                <Pill active={s.graphMode === "read"} onClick={() => update({ graphMode: "read" })}>BACAAN</Pill>
+                <Pill active={s.graphMode === "3d"} onClick={() => update({ graphMode: "3d", graphModeChosen: true })}>3D</Pill>
+                <Pill active={s.graphMode === "2d"} onClick={() => update({ graphMode: "2d", graphModeChosen: true })}>2D</Pill>
+                <Pill active={s.graphMode === "read"} onClick={() => update({ graphMode: "read", graphModeChosen: true })}>BACAAN</Pill>
               </div>
             </Row>
           </Section>

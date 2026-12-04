@@ -4,6 +4,7 @@ import pillars from "@/assets/lobby/nasa-pillars.jpg.asset.json";
 import andromeda from "@/assets/lobby/nasa-andromeda.jpg.asset.json";
 import tower from "@/assets/lobby/nasa-nebula-tower.jpg.asset.json";
 import earth from "@/assets/lobby/nasa-earth.jpg.asset.json";
+import clubPhoto from "@/assets/lobby/smandash-angkatan-v-2026-2027.webp.asset.json";
 
 const MONO = "'Space Mono', ui-monospace, monospace";
 
@@ -12,6 +13,7 @@ export interface HeroSlide {
   kicker: string;
   title: string;
   accentTitle: string;
+  slogan?: string;
   body: string;
   cta: string;
   meta: [string, string][];
@@ -31,16 +33,17 @@ export function buildSlides(opts: {
   return [
     {
       id: "universe",
-      kicker: "Debate coach toolkit · Mission control v1.3",
-      title: "Jelajahi",
-      accentTitle: "Semesta Debat",
-      body: `Peta tiga dimensi berisi ${stats.nodes.toLocaleString()} bintang pengetahuan yang saling tertaut lewat ${stats.edges.toLocaleString()} garis relasi — seluruh kurikulum LDBI dalam satu ruang.`,
-      cta: "Masuk Universe",
-      meta: [["Bintang", stats.nodes.toLocaleString()], ["Tautan", stats.edges.toLocaleString()], ["Cluster", "15"]],
-      img: carina.url,
-      alt: "Tebing kosmik Nebula Carina difoto teleskop James Webb",
-      neon: "#4FD1C5",
-      credit: "NASA / ESA / CSA · JWST — Cosmic Cliffs, Carina Nebula",
+      kicker: "Debat Club SMANDASH · Angkatan V 2026/2027",
+      title: "DEBAT CLUB",
+      accentTitle: "SMANDASH",
+      slogan: "SUARAKAN ASA, RAIH JUARA",
+      body: `Jelajahi ${stats.nodes.toLocaleString()} bintang pengetahuan, ${stats.edges.toLocaleString()} tautan, dan jejak prestasi klub dalam satu semesta debat.`,
+      cta: "Masuk ke Semesta",
+      meta: [["Angkatan", "V · 2026/2027"], ["Bintang", stats.nodes.toLocaleString()], ["Mosi", stats.motions.toLocaleString()]],
+      img: clubPhoto.url,
+      alt: "Keluarga besar Debate Club SMANDASH angkatan V tahun ajaran 2026/2027",
+      neon: "var(--lobby-neon-magenta)",
+      credit: "SMANDASH Debate Club · Angkatan V",
       onGo: enter,
     },
     {
@@ -53,7 +56,7 @@ export function buildSlides(opts: {
       meta: [["Domain", String(stats.domains)], ["Subbab", stats.subbabs.toLocaleString()], ["Bahasa", "KBBI"]],
       img: pillars.url,
       alt: "Pillars of Creation di Nebula Elang difoto Hubble",
-      neon: "#00FFC8",
+      neon: "var(--lobby-neon-orange)",
       credit: "NASA / ESA / Hubble — Pillars of Creation, Eagle Nebula",
       onGo: () => goCluster("matter"),
     },
@@ -67,7 +70,7 @@ export function buildSlides(opts: {
       meta: [["Mosi", String(stats.motions)], ["Poin/Mosi", "20"], ["Tier", "S · A · B · C"]],
       img: andromeda.url,
       alt: "Galaksi spiral berpendar difoto teleskop Hubble",
-      neon: "#FF8B3D",
+      neon: "var(--lobby-neon-blue)",
       credit: "NASA / ESA / Hubble — Spiral Galaxy",
       onGo: () => goCluster("motion"),
     },
@@ -81,7 +84,7 @@ export function buildSlides(opts: {
       meta: [["Format", "3"], ["Peran", "18+"], ["Skill", "60+"]],
       img: tower.url,
       alt: "Menara gas dan debu kosmik yang menjulang di nebula",
-      neon: "#FF6B6B",
+      neon: "var(--lobby-neon-magenta)",
       credit: "NASA / ESA / Hubble — Towering Infernos",
       onGo: () => goCluster("roles"),
     },
@@ -95,7 +98,7 @@ export function buildSlides(opts: {
       meta: [["Entri", stats.vocab.toLocaleString()], ["Kategori", "12"], ["Tautan", "Otomatis"]],
       img: earth.url,
       alt: "Bumi dilihat dari Stasiun Luar Angkasa Internasional",
-      neon: "#38BDF8",
+      neon: "var(--lobby-neon-blue)",
       credit: "NASA — Earth Observation, ISS Expedition 40",
       onGo: () => goCluster("kamus"),
     },
@@ -180,11 +183,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       }}
       style={{
         position: "relative",
-        minHeight: "94vh",
+        minHeight: "min(700px, 78svh)",
         overflow: "hidden",
         display: "flex",
         alignItems: "center",
-        background: "#02030A",
+        background: "linear-gradient(180deg, var(--lobby-neon-blue) 0%, var(--lobby-neon-magenta) 55%, var(--lobby-neon-orange) 100%)",
         userSelect: "none",
       }}
     >
@@ -223,7 +226,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         transform: `translate(${px * 26}px, ${py * 18}px)`,
         transition: "transform 400ms cubic-bezier(.16,1,.3,1)",
         backgroundImage:
-          `linear-gradient(${s.neon}14 1px, transparent 1px), linear-gradient(90deg, ${s.neon}14 1px, transparent 1px)`,
+          `linear-gradient(color-mix(in oklab, ${s.neon} 8%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, ${s.neon} 8%, transparent) 1px, transparent 1px)`,
         backgroundSize: "78px 78px",
         maskImage: "radial-gradient(120% 90% at 30% 50%, #000 20%, transparent 78%)",
       }} />
@@ -237,11 +240,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         <div key={k} aria-hidden style={{
           position: "absolute", width: 44, height: 44, pointerEvents: "none",
           [bx ? "right" : "left"]: 30, [by ? "bottom" : "top"]: 96,
-          borderTop: by ? "none" : `1px solid ${s.neon}88`,
-          borderBottom: by ? `1px solid ${s.neon}88` : "none",
-          borderLeft: bx ? "none" : `1px solid ${s.neon}88`,
-          borderRight: bx ? `1px solid ${s.neon}88` : "none",
-          boxShadow: `0 0 22px -6px ${s.neon}`,
+          borderTop: by ? "none" : `1px solid color-mix(in oklab, ${s.neon} 55%, transparent)`,
+          borderBottom: by ? `1px solid color-mix(in oklab, ${s.neon} 55%, transparent)` : "none",
+          borderLeft: bx ? "none" : `1px solid color-mix(in oklab, ${s.neon} 55%, transparent)`,
+          borderRight: bx ? `1px solid color-mix(in oklab, ${s.neon} 55%, transparent)` : "none",
+          boxShadow: `0 0 22px -6px color-mix(in oklab, ${s.neon} 65%, transparent)`,
           transition: "border-color 700ms ease",
           animation: reduced ? undefined : `heroBracket 900ms cubic-bezier(.16,1,.3,1)`,
         } as React.CSSProperties} />
@@ -262,10 +265,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             <span style={{ width: 34, height: 1, background: s.neon, boxShadow: `0 0 14px ${s.neon}` }} />
             <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: "0.34em", color: s.neon, textTransform: "uppercase" }}>{s.kicker}</span>
           </div>,
-          <h1 key="t" style={{ margin: "22px 0 0", fontWeight: 200, fontSize: "clamp(42px,7.2vw,96px)", lineHeight: 0.95, letterSpacing: "-0.045em", color: "#ECEFF4" }}>
+          <h1 key="t" className="hero-slider-title" style={{ margin: "22px 0 0", fontWeight: 200, lineHeight: 0.95, letterSpacing: "0", color: "#ECEFF4" }}>
             {s.title}<br />
             <span style={{ fontWeight: 500, color: s.neon, textShadow: `0 0 46px ${s.neon}55` }}>{s.accentTitle}</span>
           </h1>,
+          s.slogan && <div key="slogan" className="hero-slogan">“{s.slogan}” 🔥</div>,
           <p key="b" style={{ marginTop: 24, maxWidth: 560, fontSize: 15.5, lineHeight: 1.85, color: "#9AA1B1", textAlign: "justify", hyphens: "auto" }}>{s.body}</p>,
           <div key="m" style={{ marginTop: 30, display: "flex", gap: 26, flexWrap: "wrap" }}>
             {s.meta.map(([k, v]) => (
@@ -280,14 +284,14 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               onClick={s.onGo}
               style={{
                 padding: "15px 30px", borderRadius: 2, cursor: "pointer",
-                background: `linear-gradient(180deg, ${s.neon}22, rgba(2,3,10,0.6))`,
+                background: `linear-gradient(180deg, color-mix(in oklab, ${s.neon} 14%, transparent), rgba(2,3,10,0.6))`,
                 border: `1px solid ${s.neon}`, color: s.neon,
                 fontFamily: MONO, fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase",
-                boxShadow: `0 0 40px -14px ${s.neon}, inset 0 0 24px -14px ${s.neon}`,
+                boxShadow: `0 0 40px -14px color-mix(in oklab, ${s.neon} 55%, transparent), inset 0 0 24px -14px color-mix(in oklab, ${s.neon} 55%, transparent)`,
                 transition: "transform 200ms ease, box-shadow 240ms ease",
               }}
-              onMouseOver={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = `0 0 60px -12px ${s.neon}, inset 0 0 34px -12px ${s.neon}`; }}
-              onMouseOut={(e) => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = `0 0 40px -14px ${s.neon}, inset 0 0 24px -14px ${s.neon}`; }}
+              onMouseOver={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = `0 0 60px -12px color-mix(in oklab, ${s.neon} 65%, transparent), inset 0 0 34px -12px color-mix(in oklab, ${s.neon} 65%, transparent)`; }}
+              onMouseOut={(e) => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = `0 0 40px -14px color-mix(in oklab, ${s.neon} 55%, transparent), inset 0 0 24px -14px color-mix(in oklab, ${s.neon} 55%, transparent)`; }}
             >{s.cta} →</button>
             <span style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: "0.18em", color: "#4A5162", textTransform: "uppercase" }}>{s.credit}</span>
           </div>,
@@ -321,7 +325,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                 style={{
                   flex: "1 1 0", minWidth: 150, textAlign: "left", cursor: "pointer",
                   display: "flex", gap: 12, alignItems: "center",
-                  padding: "13px 18px", background: on ? `linear-gradient(180deg, ${sl.neon}14, transparent)` : "transparent",
+                  padding: "13px 18px", background: on ? `linear-gradient(180deg, color-mix(in oklab, ${sl.neon} 8%, transparent), transparent)` : "transparent",
                   border: "none", borderLeft: "1px solid rgba(255,255,255,0.06)",
                   borderTop: `2px solid ${on ? sl.neon : "transparent"}`,
                   transition: "background 300ms ease, border-color 300ms ease",
