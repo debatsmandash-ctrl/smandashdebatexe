@@ -36,6 +36,14 @@
 - [ ] Sembunyikan competitor dari peta bintang dan statistik lobby
 - [ ] Verifikasi preview, foto, mode Bacaan/2D/3D, serta tampilan desktop dan Android
 
+## Lobby GTA VI dan pembaruan prestasi terbaru
+- [ ] Terapkan aksen garis gradien neon GTA VI, dengan kartu mosi gelap
+- [ ] Perbarui 12 capaian, anggota tim, Best Speaker, dan detail event
+- [ ] Tampilkan foto angkatan hanya pada tampilan awal; gunakan foto baru pada capaian
+- [ ] Gunakan foto Prabowo pada analisis harian dan lagu unggahan sebagai musik default
+- [ ] Perpanjang slider lobby dengan informasi dan interaksi yang lebih kaya
+- [ ] Verifikasi foto penuh, musik, mode grafis, dan tampilan Android/desktop
+
 ## v1.2.2 (lanjutan)
 - [x] Tiga tampilan: 3D, 2D, dan bacaan berselancar; navigasi Android
 - [x] Peredupan 3D, tautan penuh dan aktor hybrid, pastel untuk mosi lengkap, neon untuk mosi lama
